@@ -28,6 +28,7 @@ typedef NS_ENUM(NSInteger, SGShaderPortSpot) {
     SGShaderPortSpotLockScreen = 3,
 };
 
+#define SGCloverVersion @"0.0.2"
 UIViewController *SGCloverSettingsPage(void);
 extern NSNotificationName const SGShaderPortDidChangeNotification;
 extern NSNotificationName const SGShaderPortRenderFailedNotification;
@@ -88,11 +89,13 @@ static inline BOOL SGCloverPaused(void) {
 }
 SGPortShader *SGShaderPortLockPick(void);
 BOOL SGPortUsesWebLayout(SGPortShader *pick);
+NSString *SGPortCardDigest(NSData *data);
 void SGShaderPortSetPick(SGShaderPortSpot spot, NSString *identifier);
 
 // The folder the files import into, created on first scan.
 NSString *SGShaderPortImportDir(void);
 NSArray<NSURL *> *SGShaderPortFontFiles(void);
+NSURL *SGShaderPortFontsRoot(void);
 // The imported shaders, scanned once and kept; rescan after files change.
 NSString *SGShaderPortCollectionTitle(NSString *folder);
 NSArray<SGPortShader *> *SGShaderPortLibrary(void);

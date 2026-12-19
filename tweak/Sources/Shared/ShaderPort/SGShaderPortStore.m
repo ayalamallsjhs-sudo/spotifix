@@ -4,6 +4,7 @@
 #import "SGShaderPort.h"
 #import "Core/SGCore.h"
 #import "Core/SGFileHash.h"
+#import <CommonCrypto/CommonDigest.h>
 
 @implementation SGPortShaderParam
 @end
@@ -45,6 +46,14 @@ SGPortShader *SGShaderPortLockPick(void) {
         return pick;
     }
     return nil;
+}
+
+NSString *SGPortCardDigest(NSData *data) {
+    uint8_t digest[CC_SHA256_DIGEST_LENGTH];
+    CC_SHA256(data.bytes, (CC_LONG)data.length, digest);
+    NSMutableString *result = [NSMutableString stringWithCapacity:2 * sizeof(digest)];
+    for (NSUInteger i = 0; i < sizeof(digest); i++) [result appendFormat:@"%02x", digest[i]];
+    return result;
 }
 
 BOOL SGPortUsesWebLayout(SGPortShader *pick) {
@@ -89,6 +98,16 @@ static NSArray<NSURL *> *shaderRoots(void) {
     }
     for (NSString *name in names) [roots addObject:localRoot(name)];
     return roots.array;
+}
+
+// The Fonts folder that card drawing reads family files from, e.g. Fonts/syne/Syne.ttf.
+NSURL *SGShaderPortFontsRoot(void) {
+    for (NSURL *root in shaderRoots()) {
+        NSURL *fonts = [root URLByAppendingPathComponent:@"Fonts" isDirectory:YES];
+        BOOL directory = NO;
+        if ([NSFileManager.defaultManager fileExistsAtPath:fonts.path isDirectory:&directory] && directory) return fonts;
+    }
+    return nil;
 }
 
 NSArray<NSURL *> *SGShaderPortFontFiles(void) {
